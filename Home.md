@@ -1,1 +1,1 @@
-Welcome to the Omnisharp wiki!
+[NeoComplCache example settings](https://github.com/nosami/Omnisharp/wiki/Example-NeoComplCache-Settings)
