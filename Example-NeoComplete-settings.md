@@ -34,37 +34,24 @@ inoremap <expr><C-h> neocomplete#smart_close_popup()."\<C-h>"
 inoremap <expr><BS> neocomplete#smart_close_popup()."\<C-h>"
 inoremap <expr><C-y>  neocomplete#close_popup()
 inoremap <expr><C-e>  neocomplete#cancel_popup()
+
 let g:neocomplete#enable_auto_select = 0
 let g:neocomplete#disable_auto_complete = 0
 inoremap <expr><TAB>  pumvisible() ? "\<Down>" : "\<C-x>\<C-u>"
 " Enable heavy omni completion.
-if !exists('g:neocomplete#sources#omni#input_patterns')
-  let g:neocomplete#sources#omni#input_patterns = {}
-endif
-"let g:neocomplete#sources#omni#input_patterns.cs = '[^.[:digit:] *\t][\.<]\w*'
-let g:neocomplete#sources#omni#input_patterns.cs = '.*[^;]'
+
+call neocomplete#custom#source('_', 'sorters', [])
 
 if !exists('g:neocomplete#sources')
         let g:neocomplete#sources = {}
 endif
+
+if !exists('g:neocomplete#sources#omni#input_patterns')
+  let g:neocomplete#sources#omni#input_patterns = {}
+endif
+
+let g:neocomplete#sources#omni#input_patterns.cs = '.*[^;]'
 let g:neocomplete#sources.cs = ['omni']
-" Change default sorter.
-
-let s:sorter = {
-      \ 'name' : 'sorter_no_sort',
-      \ 'description' : 'no sorting (OmniSharp does the sorting)',
-      \}
-
-function! s:sorter.filter(context) "{{{
-  return a:context.candidates
-endfunction"}}}
-
-call neocomplete#define_filter(s:sorter)
-call neocomplete#custom#source('_', 'sorters',
-                        \ ['sorter_no_sort'])
-" Change default matcher.
-"call neocomplete#custom#source('_', 'matchers',
-                        "\ ['sorter_no_sort'])
 let g:neocomplete#enable_refresh_always = 1
 let g:echodoc_enable_at_startup = 1
 ```
