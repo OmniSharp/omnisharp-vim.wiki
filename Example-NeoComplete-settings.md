@@ -37,7 +37,7 @@ inoremap <expr><C-e>  neocomplete#cancel_popup()
 
 let g:neocomplete#enable_auto_select = 0
 let g:neocomplete#disable_auto_complete = 0
-inoremap <expr><TAB>  pumvisible() ? "\<Down>" : "\<C-x>\<C-u>"
+
 " Enable heavy omni completion.
 
 call neocomplete#custom#source('_', 'sorters', [])
