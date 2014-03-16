@@ -50,8 +50,8 @@ if !exists('g:neocomplete#sources#omni#input_patterns')
   let g:neocomplete#sources#omni#input_patterns = {}
 endif
 
-let g:neocomplete#sources#omni#input_patterns.cs = '.*[^;]'
+let g:neocomplete#sources#omni#input_patterns.cs = '.*[^=\);]'
 let g:neocomplete#sources.cs = ['omni']
-let g:neocomplete#enable_refresh_always = 1
+let g:neocomplete#enable_refresh_always = 0
 let g:echodoc_enable_at_startup = 1
 ```
