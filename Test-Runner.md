@@ -18,6 +18,16 @@ I haven't tested any other runners, but I can't see any reason why it shouldn't 
 
 {{AssemblyPath}}, {{TypeName}} and {{MethodName}} are substituted by the server depending on the current context.
 
+
+@sp3ctum pointed out to me that on Ubuntu you may need to use the following settings to get line numbers to be picked up by the console runner
+
+```js
+"TestCommands": {
+    "All": "mono --debug /usr/lib/nunit/nunit-console.exe -nologo {{AssemblyPath}} -config=Debug",
+    "Fixture": "mono --debug /usr/lib/nunit/nunit-console.exe -nologo {{AssemblyPath}} -run={{TypeName}} -config=Debug",
+    "Single": "mono --debug /usr/lib/nunit/nunit-console.exe -nologo {{AssemblyPath}} -run={{TypeName}}.{{MethodName}} -config=Debug"
+  }
+```
 The following are my mappings for running tests
 
 ```vim
