@@ -4,6 +4,8 @@ There is an [open issue](https://github.com/OmniSharp/omnisharp-roslyn/issues/64
 
 However, for OmniSharp-vim users stuck for the time being on older .csproj files, here are some functions which can be used to add the current file to a .csproj. Please note that these are naiive and hacky functions, use at your own risk!
 
+These functions can be added directly to a .vimrc and used from the commandline or with a mapping. Alternatively, create a `~/.vim/autoload` folder, put these functions in a `~/.vim/autoload/myomnisharp.vim` script, rename `AddToProject` to `myomnisharp#AddToProject` and map it like this: `nnoremap <space>osa :call myomnisharp#AddToProject()<CR>`.
+
 ```vim
 " Search from the current directory up to the solution directory for a .csproj
 " file, and return the first one found. Note that this may return the wrong
