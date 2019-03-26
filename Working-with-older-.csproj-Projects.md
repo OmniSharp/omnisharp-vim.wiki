@@ -1,6 +1,6 @@
 OmniSharp-vim does not have any notion of .csproj files, and OmniSharp-roslyn has no options for editing them. This means that adding a new file or renaming an existing one can break your project if you are using an older-style .csproj project, which lists all .cs files.
 
-There is an open issue with OmniSharp-roslyn to alter the .csproj file, but it seems unlikely that this will be addressed, as the newer .csproj files don't need this functionality.
+There is an [open issue](https://github.com/OmniSharp/omnisharp-roslyn/issues/645) with OmniSharp-roslyn to alter the .csproj file, but it seems unlikely that this will be addressed, as the newer .csproj files don't need this functionality.
 
 However, for OmniSharp-vim users stuck for the time being on older .csproj files, here are some functions which can be used to add the current file to a .csproj. Please note that these are naiive and hacky functions, use at your own risk!
 
