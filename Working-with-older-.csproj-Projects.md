@@ -75,7 +75,7 @@ function! myomnisharp#RenameInProject(newname) abort
   if !search(l:filepath, '')
     " If not found, try just the file name (without the path)
     if !search(fnamemodify(l:filepath, ':t'), '')
-      " tabclose
+      tabclose
       echohl WarningMsg | echomsg 'Could not find ' . l:filepath | echohl None
       return
     endif
