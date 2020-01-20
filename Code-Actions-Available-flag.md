@@ -1,4 +1,4 @@
-Update: This functionality is now part of the [vim-sharpenup](https://github.com/nickspoons/vim-sharpenup) plugin, which includes more options for configuring the code-actions-available flag.
+**Update**: This functionality is now part of the [vim-sharpenup](https://github.com/nickspoons/vim-sharpenup) plugin, which includes more options for configuring the code-actions-available flag.
 
 ----
 
