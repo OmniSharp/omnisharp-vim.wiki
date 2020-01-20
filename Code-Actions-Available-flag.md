@@ -1,3 +1,7 @@
+Update: This functionality is now part of the [vim-sharpenup](https://github.com/nickspoons/vim-sharpenup) plugin, which includes more options for configuring the code-actions-available flag.
+
+----
+
 To display a flag in the signs column when there are code actions available at the current cursor position, the `OmniSharp#CountCodeActions` function can be used:
 
 ![actionsavailable](https://user-images.githubusercontent.com/5274565/38906320-1aa2d7c0-430a-11e8-9ee3-40790b7e600e.png)
