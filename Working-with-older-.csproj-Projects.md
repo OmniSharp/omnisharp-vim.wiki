@@ -1,3 +1,7 @@
+**Update**: This functionality is now part of the [vim-sharpenup](https://github.com/nickspoons/vim-sharpenup#legacy-csproj-actions) plugin, which includes commands `:SharpenUpAddToProject` and `:SharpenUpRenameInProject <newname>`.
+
+----
+
 OmniSharp-vim does not have any notion of .csproj files, and OmniSharp-roslyn has no options for editing them. This means that adding a new file or renaming an existing one can break your project if you are using an older-style .csproj project, which lists all .cs files.
 
 There is an [open issue](https://github.com/OmniSharp/omnisharp-roslyn/issues/645) with OmniSharp-roslyn to alter the .csproj file, but it seems unlikely that this will be addressed, as the newer .csproj files don't need this functionality.
