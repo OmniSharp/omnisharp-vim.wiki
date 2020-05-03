@@ -19,7 +19,7 @@ You can force the generation of those files like this in Unity 2019.3:
 
 ## MSBuild location
 
-roslyn/OmniSharp-roslyn may not find the correct msbuild location by itself. The msbuild shipped with OmniSharp-roslyn (as part of its local `mono`) does not contain all reference assemblies. The recommendation is to install the latest version of `mono` for your system, and then set environment variable `FrameworkPathOverride` to point to it:
+roslyn/OmniSharp-roslyn may not find the correct msbuild location necessary for running .NET Framework projects. The msbuild shipped with OmniSharp-roslyn (as part of its local `mono`) does not contain all reference assemblies. The recommendation is to install the latest version of `mono` for your system, and then set environment variable `FrameworkPathOverride` to point to it:
 
 ```sh
 export FrameworkPathOverride=/lib/mono/4.7.2-api
