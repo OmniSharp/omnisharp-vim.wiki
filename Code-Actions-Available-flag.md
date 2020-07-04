@@ -24,7 +24,7 @@ function! OSCountCodeActions() abort
   \ 'CallbackCount': function('s:CBReturnCount'),
   \ 'CallbackCleanup': {-> execute('sign unplace 99')}
   \}
-  call OmniSharp#CountCodeActions(opts)
+  call OmniSharp#actions#codeactions#Count(opts)
 endfunction
 
 function! s:CBReturnCount(count) abort
