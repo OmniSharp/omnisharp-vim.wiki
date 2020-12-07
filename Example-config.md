@@ -9,7 +9,7 @@ let s:using_snippets = 0
 " vim-plug: {{{
 call plug#begin('~/.vim/plugged')
 
-Plug 'omnisharp/omnisharp-vim'
+Plug 'OmniSharp/omnisharp-vim'
 
 " Mappings, code-actions available flag and statusline integration
 Plug 'nickspoons/vim-sharpenup'
