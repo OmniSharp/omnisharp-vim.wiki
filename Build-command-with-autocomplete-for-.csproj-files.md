@@ -53,10 +53,10 @@ if exists("current_compiler")
 	finish
 endif
 let current_compiler = "dotnet"
-"can't do setlocal instead of let?
-let makeprg=dotnet\ build\ /v:q\ /property:GenerateFullPaths=true\ /clp:ErrorsOnly
-let errorformat=\ %#%f(%l\\\,%c):\ %m
+setlocal makeprg=dotnet\ build\ /v:q\ /property:GenerateFullPaths=true\ /clp:ErrorsOnly
+setlocal errorformat=\ %#%f(%l\\\,%c):\ %m
 
+"will setlocal work?
 set wildmenu
 
 "Redefines earlier :Make command for .cs files.
