@@ -77,6 +77,6 @@ endfun
 
 If you have many .csproj files in your .sln, then maybe setting the vertical option in `:help wildmode` may help navigation.
 
-The DotNetFileComplete function above could use generalized refinement:
-* Maybe iteratively searching up from the current file's folder to the solution folder, then recursively through all subdirectories if no match found on first iteration.
-* Maybe some caching of the result/selection and any other args for a given directory in a tempfile(). So `:Make` no args would prefer the cached choice.
+The `DotNetFileComplete` function above could use generalized refinement:
+* Maybe iteratively searching up from the current file's folder to the solution folder, then recursively through all subdirectories if no match found on first iterative search.
+* Maybe some caching of the result/selection and any other args for a given directory in a `tempfile()`. So `:Make` no args would prefer the cached choice.
