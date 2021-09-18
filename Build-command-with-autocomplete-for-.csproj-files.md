@@ -53,13 +53,14 @@ if exists("current_compiler")
 	finish
 endif
 let current_compiler = "dotnet"
-setlocal makeprg=dotnet\ build\ /v:q\ /property:GenerateFullPaths=true\ /clp:ErrorsOnly
-setlocal errorformat=\ %#%f(%l\\\,%c):\ %m
+"can't do setlocal instead of let?
+let makeprg=dotnet\ build\ /v:q\ /property:GenerateFullPaths=true\ /clp:ErrorsOnly
+let errorformat=\ %#%f(%l\\\,%c):\ %m
 
 set wildmenu
 
 "Redefines earlier :Make command for .cs files.
-command! -bang -nargs=* -complete=custom,DotNetFileComplete Make asyncdo#run(<bang>0, &makeprg, <f-args>)
+command! -bang -nargs=* -complete=custom,DotNetFileComplete Make call asyncdo#run(<bang>0, &makeprg, <f-args>)
 ":help command-completion-custom
 fun DotNetFileComplete(A,L,P)
     "return split(globpath(&path, a:A), "\n")
