@@ -15,7 +15,7 @@ Content.Server.Database/Content.Server.Database.csproj
 
 See `:help wildmenu`.
 
-The only plugin this approach depends on is something which defines asyncdo#run(), either [skywind3000/asyncrun.vim](https://github.com/skywind3000/asyncrun.vim) or [hauleth/asyncdo.vim](https://github.com/hauleth/asyncdo.vim) looks like.
+The only plugin this approach depends on is something which defines asyncdo#run(), either [hauleth/asyncdo.vim](https://github.com/hauleth/asyncdo.vim) or an alternative like [skywind3000/asyncrun.vim](https://github.com/skywind3000/asyncrun.vim).
 
 ## Vim configuration files
 `~/.vim/plugin/asyncdo.vim`:
