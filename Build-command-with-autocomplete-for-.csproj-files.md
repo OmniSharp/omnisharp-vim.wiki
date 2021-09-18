@@ -18,7 +18,7 @@ See `:help wildmenu`.
 The only plugin this approach depends on is something which defines asyncdo#run(), either [skywind3000/asyncrun.vim](https://github.com/skywind3000/asyncrun.vim) or [hauleth/asyncdo.vim](https://github.com/hauleth/asyncdo.vim) looks like.
 
 ## Vim configuration files
-`~/.vim/plugin/asyncdo.vim/`:
+`~/.vim/plugin/asyncdo.vim`:
 ```vimscript
 "First a generalized way to have the makeprg be called async, not just C#.
 "I think I found this on ThePrimeagen YouTube channel or other YouTube video.
@@ -77,6 +77,6 @@ endfun
 
 If you have many .csproj files in your .sln, then maybe setting the vertical option in `:help wildmode` may help navigation.
 
-The DotNetFileComplete could use generalized refinement:
-* Maybe searching up from the current file's folder if no matches were initially found.
-* Maybe some caching of the result/selection for a given directory in a tempfile(). So `:Make` no args would prefer the cached choice.
+The DotNetFileComplete function above could use generalized refinement:
+* Maybe iteratively searching up from the current file's folder to the solution folder, then recursively through all subdirectories if no match found on first iteration.
+* Maybe some caching of the result/selection and any other args for a given directory in a tempfile(). So `:Make` no args would prefer the cached choice.
