@@ -1,0 +1,81 @@
+# Intro:
+I needed a way to make a specific .csproj instead of every project in the .sln.
+
+So I made it so the `<tab>` key should autocomplete to a .csproj.
+
+E.g. typing `:Make <tab>` will result in a menu of options, or only one option if only one .csproj was found in the search space:
+```
+:Make Content.Shared/Content.Shared.csproj
+```
+```
+:Make
+BuildChecker/BuildChecker.csproj                          Content.Shared/Content.Shared.csproj
+Content.Server.Database/Content.Server.Database.csproj
+```
+
+See `:help wildmenu`.
+
+The only plugin this approach depends on is [skywind3000/asyncrun.vim](https://github.com/skywind3000/asyncrun.vim)
+
+## Vim configuration files
+`~/.vim/plugin/asyncdo.vim/`:
+```vimscript
+"First a generalized way to have the makeprg be called async using the skywind3000/asyncrun.vim plugin.
+"I think I found this on ThePrimeagen YouTube channel or other YouTube video.
+
+"Display status of :AsyncDo (asyncdo#run) in status line:
+let &statusline .= "%{exists('g:asyncdo')?'runing':''}"
+"Make makeprg (:make) run async
+command! -bang -nargs=* -complete=file Make call asyncdo#run(<bang>0, &makeprg, <f-args>)
+"Make :grep run async
+command! -bang -nargs=* -complete=dir Grep call asyncdo#run(
+	\ <bang>0,
+	\ { 'job': &grepprg, 'errorformat': &grepformat  },
+	\ <f-args>)
+```
+
+`~/.vim/ftplugin/cs.vim`:
+```vimscript
+"Reference: https://github.com/OmniSharp/omnisharp-vim/issues/386
+compiler dotnet
+
+" automatically open quickfix window after build is completed
+augroup QUICKFIX_CS
+	autocmd!
+	autocmd QuickFixCmdPost [^l]* nested cwindow
+	autocmd QuickFixCmdPost    l* nested lwindow
+augroup END
+```
+
+`~/.vim/compiler/dotnet.vim`:
+```vimscript
+if exists("current_compiler")
+	finish
+endif
+let current_compiler = "dotnet"
+setlocal makeprg=dotnet\ build\ /v:q\ /property:GenerateFullPaths=true\ /clp:ErrorsOnly
+setlocal errorformat=\ %#%f(%l\\\,%c):\ %m
+
+set wildmenu
+
+command! -bang -nargs=* -complete=custom,DotNetFileComplete Make asyncdo#run(<bang>0, &makeprg, <f-args>)
+":help command-completion-custom
+fun DotNetFileComplete(A,L,P)
+    "return split(globpath(&path, a:A), "\n")
+    "First try to find match from current file's folder
+    let matches=globpath(expand('%:.:h'),'*.csproj')
+    "If no matches then try solution directory subdirectories:
+    if empty(matches)
+        let matches=globpath('*','*.csproj')
+    endif
+    return matches
+endfun
+```
+
+## Notes
+
+If you have many .csproj files in your .sln, then maybe setting the vertical option in `:help wildmode` may help navigation.
+
+The DotNetFileComplete could use generalized refinement:
+* Maybe searching up from the current file's folder if no matches were initially found.
+* Maybe some caching of the result/selection for a given directory in a tempfile(). So `:Make` no args would prefer the cached choice.
