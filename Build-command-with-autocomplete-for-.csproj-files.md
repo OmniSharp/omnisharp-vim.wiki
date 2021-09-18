@@ -20,7 +20,7 @@ The only plugin this approach depends on is something which defines asyncdo#run(
 ## Vim configuration files
 `~/.vim/plugin/asyncdo.vim/`:
 ```vimscript
-"First a generalized way to have the makeprg be called async using the skywind3000/asyncrun.vim plugin.
+"First a generalized way to have the makeprg be called async, not just C#.
 "I think I found this on ThePrimeagen YouTube channel or other YouTube video.
 
 "Display status of :AsyncDo (asyncdo#run) in status line:
@@ -58,6 +58,7 @@ setlocal errorformat=\ %#%f(%l\\\,%c):\ %m
 
 set wildmenu
 
+"Redefines earlier :Make command for .cs files.
 command! -bang -nargs=* -complete=custom,DotNetFileComplete Make asyncdo#run(<bang>0, &makeprg, <f-args>)
 ":help command-completion-custom
 fun DotNetFileComplete(A,L,P)
