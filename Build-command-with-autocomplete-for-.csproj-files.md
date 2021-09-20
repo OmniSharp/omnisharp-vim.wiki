@@ -15,13 +15,14 @@ Content.Server.Database/Content.Server.Database.csproj
 
 See `:help wildmenu`.
 
-The only plugin this approach depends on is something which defines asyncdo#run(), either [hauleth/asyncdo.vim](https://github.com/hauleth/asyncdo.vim) or an alternative like [skywind3000/asyncrun.vim](https://github.com/skywind3000/asyncrun.vim).
+The only plugin this approach depends on is something which defines asyncdo#run(), either [hauleth/asyncdo.vim](https://github.com/hauleth/asyncdo.vim) or an alternative like [skywind3000/asyncrun.vim](https://github.com/skywind3000/asyncrun.vim) which features real-time population of the QuickFix list.
 
 ## Vim configuration files
 `~/.vim/plugin/asyncdo.vim`:
 ```vimscript
 "First a generalized way to have the makeprg be called async, not just C#.
 "I think I found this on ThePrimeagen YouTube channel or other YouTube video.
+"Not necessary for C# but is a generalized approach to calling make Async within Vim with args.
 
 "Display status of :AsyncDo (asyncdo#run) in status line:
 let &statusline .= "%{exists('g:asyncdo')?'runing':''}"
@@ -63,7 +64,6 @@ set wildmenu
 command! -bang -nargs=* -complete=custom,DotNetFileComplete Make call asyncdo#run(<bang>0, &makeprg, <f-args>)
 ":help command-completion-custom
 fun DotNetFileComplete(A,L,P)
-    "return split(globpath(&path, a:A), "\n")
     "First try to find match from current file's folder
     let matches=globpath(expand('%:.:h'),'*.csproj')
     "If no matches then try solution directory subdirectories:
@@ -79,5 +79,5 @@ endfun
 If you have many .csproj files in your .sln, then maybe setting the vertical option in `:help wildmode` may help navigation.
 
 The `DotNetFileComplete` function above could use generalized refinement:
-* Maybe iteratively searching up from the current file's folder to the solution folder, then recursively through all subdirectories if no match found on first iterative search.
+* Maybe iteratively searching up from the current file's folder to the solution folder, then recursively through all subdirectories if no match found on first iterative search (or query Omnisharp-vim for that info).
 * Maybe some caching of the result/selection and any other args for a given directory in a `tempfile()`. So `:Make` no args would prefer the cached choice.
