@@ -67,23 +67,29 @@ augroup END
 
 "Redefines earlier :Make command for .cs files.
 command! -bang -nargs=* -complete=customlist,DotNetFileComplete Make call asyncdo#run(<bang>0, &makeprg, <f-args>)
+
+"Find relevant .csproj files to populate autocomplete list
 ":help command-completion-custom
 fun DotNetFileComplete(A,L,P)
-	"First try to find match from curent file's folder and search up to . (cwd), to get relevant .csproj
+	"First try to find match from curent file's folder and search up . (cwd)
 	let searchdir=expand('%:.:h')
-	let matches=split(globpath(searchdir,'*.csproj'),'\n')
-	while '.' !=# searchdir && empty(matches)
-		let searchdir=fnamemodify(searchdir,':h')
+	let matches=''
+	"If we're not relative to the cwd (e.g. in :help), don't try to search
+	if fnamemodify(searchdir,':p:h') !=? searchdir
 		let matches=split(globpath(searchdir,'*.csproj'),'\n')
-	endwhile
-	if empty(matches)
-		if s:omnisharp_ready
-			"Query for all .csproj files associated with OmniSharp sln
-			let csprojs=deepcopy(OmniSharp#proc#GetJob(OmniSharp#GetHost().sln_or_dir).projects)
-			let matches=map(csprojs, {index, value -> fnamemodify(value['path'],':.')})
-		else
-			"Omnisharp-vim not ready, try solution directory subdirectories:
-			let matches=split(globpath('**','*.csproj'),'\n')
+		while '.' !=# searchdir && empty(matches)
+			let searchdir=fnamemodify(searchdir,':h')
+			let matches=split(globpath(searchdir,'*.csproj'),'\n')
+		endwhile
+		if empty(matches)
+			if s:omnisharp_ready
+				"Query for all .csproj files associated with OmniSharp sln
+				let csprojs=deepcopy(OmniSharp#proc#GetJob(OmniSharp#GetHost().sln_or_dir).projects)
+				let matches=map(csprojs, {index, value -> fnamemodify(value['path'],':.')})
+			else
+				"Omnisharp-vim not started, try solution directory subdirectories:
+				let matches=split(globpath('**','*.csproj'),'\n')
+			endif
 		endif
 	endif
 	return matches
@@ -96,5 +102,3 @@ If you have many .csproj files in your .sln, then maybe setting the vertical opt
 
 The `DotNetFileComplete` function above could use generalized refinement:
 * Maybe some caching of the result/selection and any other args for a given directory in a `tempfile()`. So `:Make` no args would prefer the cached choice. Such caching the argument to build to a custom directory "-o /tmp/build/bin/"
-* Infinite loop on calling :Make when in a doc (no parent dir traversal goes to getcwd())
-* s:omnisharp_ready scope problems maybe
