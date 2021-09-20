@@ -57,20 +57,36 @@ let current_compiler = "dotnet"
 setlocal makeprg=dotnet\ build\ /v:q\ /property:GenerateFullPaths=true\ /clp:ErrorsOnly
 setlocal errorformat=\ %#%f(%l\\\,%c):\ %m
 
-"will setlocal work?
 set wildmenu
 
+let s:omnisharp_ready=0
+augroup OMNISHARP_READY
+	autocmd!
+	autocmd User OmniSharpReady let s:omnisharp_ready=1
+augroup END
+
 "Redefines earlier :Make command for .cs files.
-command! -bang -nargs=* -complete=custom,DotNetFileComplete Make call asyncdo#run(<bang>0, &makeprg, <f-args>)
+command! -bang -nargs=* -complete=customlist,DotNetFileComplete Make call asyncdo#run(<bang>0, &makeprg, <f-args>)
 ":help command-completion-custom
 fun DotNetFileComplete(A,L,P)
-    "First try to find match from current file's folder
-    let matches=globpath(expand('%:.:h'),'*.csproj')
-    "If no matches then try solution directory subdirectories:
-    if empty(matches)
-        let matches=globpath('*','*.csproj')
-    endif
-    return matches
+	"First try to find match from curent file's folder and search up to . (cwd), to get relevant .csproj
+	let searchdir=expand('%:.:h')
+	let matches=split(globpath(searchdir,'*.csproj'),'\n')
+	while '.' !=# searchdir && empty(matches)
+		let searchdir=fnamemodify(searchdir,':h')
+		let matches=split(globpath(searchdir,'*.csproj'),'\n')
+	endwhile
+	if empty(matches)
+		if s:omnisharp_ready
+			"Query for all .csproj files associated with OmniSharp sln
+			let csprojs=deepcopy(OmniSharp#proc#GetJob(OmniSharp#GetHost().sln_or_dir).projects)
+			let matches=map(csprojs, {index, value -> fnamemodify(value['path'],':.')})
+		else
+			"Omnisharp-vim not ready, try solution directory subdirectories:
+			let matches=split(globpath('**','*.csproj'),'\n')
+		endif
+	endif
+	return matches
 endfun
 ```
 
@@ -79,5 +95,6 @@ endfun
 If you have many .csproj files in your .sln, then maybe setting the vertical option in `:help wildmode` may help navigation.
 
 The `DotNetFileComplete` function above could use generalized refinement:
-* Maybe iteratively searching up from the current file's folder to the solution folder, then recursively through all subdirectories if no match found on first iterative search (or query Omnisharp-vim for that info).
-* Maybe some caching of the result/selection and any other args for a given directory in a `tempfile()`. So `:Make` no args would prefer the cached choice.
+* Maybe some caching of the result/selection and any other args for a given directory in a `tempfile()`. So `:Make` no args would prefer the cached choice. Such caching the argument to build to a custom directory "-o /tmp/build/bin/"
+* Infinite loop on calling :Make when in a doc (no parent dir traversal goes to getcwd())
+* s:omnisharp_ready scope problems maybe
