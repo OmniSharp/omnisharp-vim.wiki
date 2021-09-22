@@ -108,12 +108,12 @@ The `DotNetFileComplete` function above could use generalized refinement:
 
 Vimspector appears to be the best option for debugging in Vim. Vimspector requires the configuration file `.vimspector.json` in order to know what to debug. The following function will use information available from OmniSharp to build said configuration file in the .sln folder:
 ```vimscript
-let s:is_windows = has('win32') || has('win64') || has('win16') || has('dos32') || has('dos16')
-if s:is_windows
-	let s:psep = '\'
-else
-	let s:psep = '/'
-endif
+let s:dir_separator = fnamemodify('.', ':p')[-1 :]
+
+augroup OMNISHARP_READY_CONFIG
+	autocmd!
+	autocmd User OmniSharpReady call WriteVimspectorConfig()
+augroup END
 
 fun WriteVimspectorConfig()
 	let csprojs=deepcopy(OmniSharp#proc#GetJob(OmniSharp#GetHost().sln_or_dir).projects)
@@ -122,7 +122,7 @@ fun WriteVimspectorConfig()
 			\ "adapter":"netcoredbg",
 			\ "configuration:": {
 				\ "request":"launch",
-				\ "program":"${workspaceRoot}".s:psep.fnamemodify(value['target'],':.'),
+				\ "program":"${workspaceRoot}".s:dir_separator.fnamemodify(value['target'],':.'),
 				\ "args":[],
 				\ "stopAtEntry":"true",
 				\ "cwd":"${workspaceRoot}",
@@ -133,4 +133,5 @@ fun WriteVimspectorConfig()
 endfun
 ```
 ### Notes
-To debug the built executable, call `call vimspector#LaunchWithSettings( #{ configuration: 'project-name' } )` where project-name is the name of the .csproj.
+To debug the built executable, call `call vimspector#LaunchWithSettings( #{ configuration: 'project-name' } )` where project-name is the name of the .csproj. Or `F5` or what Vimspector continue keymapping is, and select project name from the prompt.
+Calling WriteVimspectorConfig() on OmniSharpReady doesn't seem to work.
