@@ -133,5 +133,6 @@ fun WriteVimspectorConfig()
 endfun
 ```
 ### Notes
-To debug the built executable, call `call vimspector#LaunchWithSettings( #{ configuration: 'project-name' } )` where project-name is the name of the .csproj. Or `F5` or what Vimspector continue keymapping is, and select project name from the prompt.
-Calling WriteVimspectorConfig() on OmniSharpReady doesn't seem to work.
+* To debug the built executable, call `call vimspector#LaunchWithSettings( #{ configuration: 'project-name' } )` where project-name is the name of the .csproj.
+* Or `F5` (what the Vimspector continue keymapping is) and select project name from the prompt.
+* Calling WriteVimspectorConfig() on OmniSharpReady doesn't work. Doesn't finish loading.
