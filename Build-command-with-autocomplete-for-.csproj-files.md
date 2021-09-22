@@ -71,11 +71,11 @@ command! -bang -nargs=* -complete=customlist,DotNetFileComplete Make call asyncd
 "Find relevant .csproj files to populate autocomplete list
 ":help command-completion-custom
 fun DotNetFileComplete(A,L,P)
-	"First try to find match from curent file's folder and search up . (cwd)
 	let searchdir=expand('%:.:h')
 	let matches=''
 	"If we're not relative to the cwd (e.g. in :help), don't try to search
 	if fnamemodify(searchdir,':p:h') !=? searchdir
+		"First try to find match from current file's folder and search up to . (cwd)
 		let matches=split(globpath(searchdir,'*.csproj'),'\n')
 		while '.' !=# searchdir && empty(matches)
 			let searchdir=fnamemodify(searchdir,':h')
@@ -96,9 +96,41 @@ fun DotNetFileComplete(A,L,P)
 endfun
 ```
 
-## Notes
+### Notes
 
 If you have many .csproj files in your .sln, then maybe setting the vertical option in `:help wildmode` may help navigation.
 
 The `DotNetFileComplete` function above could use generalized refinement:
 * Maybe some caching of the result/selection and any other args for a given directory in a `tempfile()`. So `:Make` no args would prefer the cached choice. Such caching the argument to build to a custom directory "-o /tmp/build/bin/"
+* The test to see if we're in :help (file open not relative to cwd) to avoid an infinite loop is not great. Pity findfile with built-in support for an upwards-search doesn't work with wildcards.
+
+## Debugger integration
+
+Vimspector appears to be the best option for debugging in Vim. Vimspector requires the configuration file `.vimspector.json` in order to know what to debug. The following function will use information available from OmniSharp to build said configuration file in the .sln folder:
+```vimscript
+let s:is_windows = has('win32') || has('win64') || has('win16') || has('dos32') || has('dos16')
+if s:is_windows
+	let s:psep = '\'
+else
+	let s:psep = '/'
+endif
+
+fun WriteVimspectorConfig()
+	let csprojs=deepcopy(OmniSharp#proc#GetJob(OmniSharp#GetHost().sln_or_dir).projects)
+	let configurations=map(csprojs, {index,
+		\ value -> { value['name']: {
+			\ "adapter":"netcoredbg",
+			\ "configuration:": {
+				\ "request":"launch",
+				\ "program":"${workspaceRoot}".s:psep.fnamemodify(value['target'],':.'),
+				\ "args":[],
+				\ "stopAtEntry":"true",
+				\ "cwd":"${workspaceRoot}",
+				\ "env":{}}}}})
+	let dict={"configurations":configurations}
+	let vimspector_json=json_encode(dict)
+	call writefile([vimspector_json],".vimspector.json")
+endfun
+```
+### Notes
+To debug the built executable, call `call vimspector#LaunchWithSettings( #{ configuration: 'project-name' } )` where project-name is the name of the .csproj.
