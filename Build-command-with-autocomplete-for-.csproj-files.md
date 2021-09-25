@@ -110,29 +110,26 @@ Vimspector appears to be the best option for debugging in Vim. Vimspector requir
 ```vimscript
 let s:dir_separator = fnamemodify('.', ':p')[-1 :]
 
-augroup OMNISHARP_READY_CONFIG
-	autocmd!
-	autocmd User OmniSharpReady call WriteVimspectorConfig()
-augroup END
-
-fun WriteVimspectorConfig()
-	let csprojs=deepcopy(OmniSharp#proc#GetJob(OmniSharp#GetHost().sln_or_dir).projects)
-	let configurations=map(csprojs, {index,
-		\ value -> { value['name']: {
-			\ "adapter":"netcoredbg",
-			\ "configuration:": {
-				\ "request":"launch",
-				\ "program":"${workspaceRoot}".s:dir_separator.fnamemodify(value['target'],':.'),
-				\ "args":[],
-				\ "stopAtEntry":"true",
-				\ "cwd":"${workspaceRoot}",
-				\ "env":{}}}}})
-	let dict={"configurations":configurations}
-	let vimspector_json=json_encode(dict)
-	call writefile([vimspector_json],".vimspector.json")
-endfun
+function! WriteVimspectorConfig() abort
+  let projects = OmniSharp#GetHost().job.projects
+  let config = { 'configurations': {} }
+  for project in projects
+    let config.configurations[project['name']] = {
+    \ 'adapter': 'netcoredbg',
+    \ 'configuration': {
+    \   'request': 'launch',
+    \   'program': project['target'],
+    \   'args': [],
+    \   'stopAtEntry': v:true
+    \ }
+    \}
+  endfor
+  let sln_or_dir = OmniSharp#GetHost().sln_or_dir
+  let slndir = sln_or_dir =~? '\.sln$' ? fnamemodify(sln_or_dir, ':h') : sln_or_dir
+  let filename = slndir . s:dir_separator . '.vimspector.json'
+  call writefile([json_encode(config)], filename)
+endfunction
 ```
 ### Notes
 * To debug the built executable, call `call vimspector#LaunchWithSettings( #{ configuration: 'project-name' } )` where project-name is the name of the .csproj.
 * Or `F5` (what the Vimspector continue keymapping is) and select project name from the prompt.
-* Calling WriteVimspectorConfig() on OmniSharpReady doesn't work. Doesn't finish loading.
