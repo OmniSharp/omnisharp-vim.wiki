@@ -1,3 +1,5 @@
+[![Stand With Ukraine](https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/banner2-direct.svg)](https://standwithukraine.pp.ua)
+
 Welcome to the OmniSharp wiki! Please feel free to add tips for getting the most out of the plugin.
 
 ## Troubleshooting
