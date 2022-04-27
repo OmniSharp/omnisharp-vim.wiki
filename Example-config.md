@@ -171,13 +171,17 @@ let g:lightline#ale#indicator_ok = "\uf00c "
 let g:OmniSharp_popup_position = 'peek'
 if has('nvim')
   let g:OmniSharp_popup_options = {
-  \ 'winhl': 'Normal:NormalFloat'
+  \ 'winblend': 30,
+  \ 'winhl': 'Normal:Normal,FloatBorder:ModeMsg',
+  \ 'border': 'rounded'
   \}
 else
   let g:OmniSharp_popup_options = {
   \ 'highlight': 'Normal',
-  \ 'padding': [0, 0, 0, 0],
-  \ 'border': [1]
+  \ 'padding': [0],
+  \ 'border': [1],
+  \ 'borderchars': ['─', '│', '─', '│', '╭', '╮', '╯', '╰'],
+  \ 'borderhighlight': ['ModeMsg']
   \}
 endif
 let g:OmniSharp_popup_mappings = {
