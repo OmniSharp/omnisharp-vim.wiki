@@ -1,9 +1,7 @@
 # Intro:
-I needed a way to make a specific .csproj instead of every project in the .sln.
+After typing `:Make ...<tab>` it should autocomplete to a .csproj/.sln to build, which calls `dotnet build` on that .csproj/.sln.
 
-So I made it so the `<tab>` key should autocomplete to a .csproj.
-
-E.g. typing `:Make <tab>` will result in a menu of options, or only one option if only one .csproj was found in the search space:
+See `:help wildmenu`. E.g. typing `:Make <tab>` will result in a menu of options, or only one option if only one .csproj was found in the search space:
 ```
 :Make Content.Shared/Content.Shared.csproj
 ```
@@ -13,21 +11,17 @@ BuildChecker/BuildChecker.csproj                          Content.Shared/Content
 Content.Server.Database/Content.Server.Database.csproj
 ```
 
-See `:help wildmenu`.
-
-This approach optionally depends on an Async plugin, either [hauleth/asyncdo.vim](https://github.com/hauleth/asyncdo.vim) or an alternative like [skywind3000/asyncrun.vim](https://github.com/skywind3000/asyncrun.vim) which features real-time population of the QuickFix list.
-
 ## Vim configuration files
-`~/.vim/ftplugin/cs.vim`:
 ```vimscript
-"Reference: https://github.com/OmniSharp/omnisharp-vim/issues/386
+" `~/.vim/ftplugin/cs.vim`
+" Reference: https://github.com/OmniSharp/omnisharp-vim/issues/386
 compiler cs
 
 " [re]defines :Make command, with autocomplete to a csproj in the sln
 command! -bang -nargs=* -bar -complete=custom,s:DotNetFileComplete Make call asyncrun#run(<bang>0, #{program: 'make'}, <f-args>)
 " Or alternatively:
 command! -bang -nargs=* -bar -complete=custom,s:DotNetFileComplete Make AsyncRun -program=make @ <args>
-" For asyncdo instead of AsyncRun:
+" For AsyncDo instead of AsyncRun:
 command! -bang -nargs=* -complete=customlist,DotNetFileComplete Make call asyncdo#run(<bang>0, &makeprg, <f-args>)
 
 " Find relevant .csproj files to populate autocomplete list. See `:help command-completion-custom`
@@ -55,8 +49,8 @@ function! s:DotNetFileComplete(A,L,P)
 endfunction
 ```
 
-`~/.vim/compiler/cs.vim`:
 ```vimscript
+" `~/.vim/compiler/cs.vim`
 if exists("current_compiler")
 	finish
 endif
@@ -76,8 +70,8 @@ CompilerSet makeprg=dotnet\ build\ /v:q\ /property:GenerateFullPaths=true\ /clp:
 CompilerSet errorformat=\ %#%f(%l\\\,%c):\ %m
 ```
 
-`~/.vim/plugin/omnisharp.vim`
 ```vimscript
+" `~/.vim/plugin/omnisharp-vim.vim`
 " Cache the 'project' data from OmniSharp-Roslyn to each cs buffer
 augroup cacheOmniSharpProject
   autocmd!
@@ -99,6 +93,8 @@ endfunction
 
 ### Notes
 
+This approach optionally depends on an Async plugin, either [hauleth/asyncdo.vim](https://github.com/hauleth/asyncdo.vim) or an alternative like [skywind3000/asyncrun.vim](https://github.com/skywind3000/asyncrun.vim) which features real-time population of the QuickFix list.
+
 If you have many .csproj files in your .sln, then maybe setting the vertical option in `:help wildmode` may help navigation.
 
 `set wildmenu` somewhere in your vimrc.
@@ -106,7 +102,8 @@ If you have many .csproj files in your .sln, then maybe setting the vertical opt
 The `DotNetFileComplete` function above could use generalized refinement:
 * Maybe some caching of the result/selection and any other args for a given directory in a `tempfile()`. So `:Make` no args would prefer the cached choice. Such caching the argument to build to a custom directory "-o /tmp/build/bin/"
 
-## Debugger integration
+## Debugger integration [Obsolete]
+[Obsolete] Use `:OmniSharpDebugProject` and `:OmniSharpCreateDebugConfig` instead. The instructions below are obsolete/old.
 
 Vimspector appears to be the best option for debugging in Vim. Vimspector requires the configuration file `.vimspector.json` in order to know what to debug. The following function will use information available from OmniSharp to build said configuration file in the .sln folder:
 ```vimscript
