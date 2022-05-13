@@ -56,9 +56,9 @@ if exists("current_compiler")
 endif
 let current_compiler = "cs"
 
-" As of Vim 8.2, the distribution includes a cs compiler `help compiler`
-"  which uses an obsolete frontent, csc. This provides an alternative to
-"  that obsolete frontend which uses `dotnet build`.
+" As of Vim 8.2, the distribution includes a cs compiler `:help compiler`
+"  which uses an obsolete frontent, csc.
+" This replaces that obsolute frontend with `dotnet build`.
 " Consider both dotnet and mono frontends to compiling C#, you may define
 "  a CompilerSet for mono in compiler/mono.vim if you wish, and use with `:compiler mono`
 
