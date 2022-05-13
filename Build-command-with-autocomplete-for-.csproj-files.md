@@ -15,94 +15,96 @@ Content.Server.Database/Content.Server.Database.csproj
 
 See `:help wildmenu`.
 
-The only plugin this approach depends on is something which defines asyncdo#run(), either [hauleth/asyncdo.vim](https://github.com/hauleth/asyncdo.vim) or an alternative like [skywind3000/asyncrun.vim](https://github.com/skywind3000/asyncrun.vim) which features real-time population of the QuickFix list.
+This approach optionally depends on an Async plugin, either [hauleth/asyncdo.vim](https://github.com/hauleth/asyncdo.vim) or an alternative like [skywind3000/asyncrun.vim](https://github.com/skywind3000/asyncrun.vim) which features real-time population of the QuickFix list.
 
 ## Vim configuration files
-`~/.vim/plugin/asyncdo.vim`:
-```vimscript
-"First a generalized way to have the makeprg be called async, not just C#.
-"I think I found this on ThePrimeagen YouTube channel or other YouTube video.
-"Not necessary for C# but is a generalized approach to calling make Async within Vim with args.
-
-"Display status of :AsyncDo (asyncdo#run) in status line:
-let &statusline .= "%{exists('g:asyncdo')?'runing':''}"
-"Make makeprg (:make) run async
-command! -bang -nargs=* -complete=file Make call asyncdo#run(<bang>0, &makeprg, <f-args>)
-"Make :grep run async
-command! -bang -nargs=* -complete=dir Grep call asyncdo#run(
-	\ <bang>0,
-	\ { 'job': &grepprg, 'errorformat': &grepformat  },
-	\ <f-args>)
-```
-
 `~/.vim/ftplugin/cs.vim`:
 ```vimscript
 "Reference: https://github.com/OmniSharp/omnisharp-vim/issues/386
-compiler dotnet
+compiler cs
 
-" automatically open quickfix window after build is completed
-augroup QUICKFIX_CS
-	autocmd!
-	autocmd QuickFixCmdPost [^l]* nested cwindow
-	autocmd QuickFixCmdPost    l* nested lwindow
-augroup END
+" [re]defines :Make command, with autocomplete to a csproj in the sln
+command! -bang -nargs=* -bar -complete=custom,s:DotNetFileComplete Make call asyncrun#run(<bang>0, #{program: 'make'}, <f-args>)
+" Or alternatively:
+command! -bang -nargs=* -bar -complete=custom,s:DotNetFileComplete Make AsyncRun -program=make @ <args>
+" For asyncdo instead of AsyncRun:
+command! -bang -nargs=* -complete=customlist,DotNetFileComplete Make call asyncdo#run(<bang>0, &makeprg, <f-args>)
+
+" Find relevant .csproj files to populate autocomplete list. See `:help command-completion-custom`
+" s:DotNetFileComplete() requires the 'project' data from OmniSharp-Roslyn, without better IPC
+" in Vim it is best to cache that data earlier, using s:CacheOmniSharpProjectInBuffer()
+function! s:DotNetFileComplete(A,L,P)
+  let searchdir = expand('%:.:h')
+  let matches = ''
+  " If we're not relative to the cwd (e.g. in :help), don't try to search
+  if fnamemodify(searchdir,':p:h') !=? searchdir
+    let host = OmniSharp#GetHost(bufnr('%'))
+    let csprojs = deepcopy(host.job.projects)
+    let csprojs_relative = map(csprojs, {index, value -> fnamemodify(value['path'], ':.')})
+    if has_key(host, 'project')
+      " Make the first project this file is in first in the sln list
+      let project = fnamemodify(host['project']['MsBuildProject']['Path'], ':.')
+      let i = index(csprojs_relative, project)
+      call remove(csprojs_relative, i)
+      let matches = join(insert(csprojs_relative, project), "\n")
+    else
+      let matches = join(csprojs_relative, "\n")
+    endif
+  endif
+  return matches
+endfunction
 ```
 
-`~/.vim/compiler/dotnet.vim`:
+`~/.vim/compiler/cs.vim`:
 ```vimscript
 if exists("current_compiler")
 	finish
 endif
-let current_compiler = "dotnet"
-setlocal makeprg=dotnet\ build\ /v:q\ /property:GenerateFullPaths=true\ /clp:ErrorsOnly
-setlocal errorformat=\ %#%f(%l\\\,%c):\ %m
+let current_compiler = "cs"
 
-set wildmenu
+" As of Vim 8.2, the distribution includes a cs compiler `help compiler`
+"  which uses an obsolete frontent, csc. This provides an alternative to
+"  that obsolete frontend which uses `dotnet build`.
+" Consider both dotnet and mono frontends to compiling C#, you may define
+"  a CompilerSet for mono in compiler/mono.vim if you wish, and use with `:compiler mono`
 
-let s:omnisharp_ready=0
-augroup OMNISHARP_READY
-	autocmd!
-	autocmd User OmniSharpReady let s:omnisharp_ready=1
+if exists(":CompilerSet") != 2		" older Vim always used :setlocal
+  command -nargs=* CompilerSet setlocal <args>
+endif
+
+CompilerSet makeprg=dotnet\ build\ /v:q\ /property:GenerateFullPaths=true\ /clp:ErrorsOnly
+CompilerSet errorformat=\ %#%f(%l\\\,%c):\ %m
+```
+
+`~/.vim/plugin/omnisharp.vim`
+```vimscript
+" Cache the 'project' data from OmniSharp-Roslyn to each cs buffer
+augroup cacheOmniSharpProject
+  autocmd!
+  autocmd FileType cs call s:CacheOmniSharpProjectInBuffer()
 augroup END
 
-"Redefines earlier :Make command for .cs files.
-command! -bang -nargs=* -complete=customlist,DotNetFileComplete Make call asyncdo#run(<bang>0, &makeprg, <f-args>)
-
-"Find relevant .csproj files to populate autocomplete list
-":help command-completion-custom
-fun DotNetFileComplete(A,L,P)
-	let searchdir=expand('%:.:h')
-	let matches=''
-	"If we're not relative to the cwd (e.g. in :help), don't try to search
-	if fnamemodify(searchdir,':p:h') !=? searchdir
-		"First try to find match from current file's folder and search up to . (cwd)
-		let matches=split(globpath(searchdir,'*.csproj'),'\n')
-		while '.' !=# searchdir && empty(matches)
-			let searchdir=fnamemodify(searchdir,':h')
-			let matches=split(globpath(searchdir,'*.csproj'),'\n')
-		endwhile
-		if empty(matches)
-			if s:omnisharp_ready
-				"Query for all .csproj files associated with OmniSharp sln
-				let csprojs=deepcopy(OmniSharp#proc#GetJob(OmniSharp#GetHost().sln_or_dir).projects)
-				let matches=map(csprojs, {index, value -> fnamemodify(value['path'],':.')})
-			else
-				"Omnisharp-vim not started, try solution directory subdirectories:
-				let matches=split(globpath('**','*.csproj'),'\n')
-			endif
-		endif
-	endif
-	return matches
-endfun
+function! s:CacheOmniSharpProjectInBuffer()
+  if &filetype == 'cs'
+    let bufnr = bufnr('%')
+    let host = OmniSharp#GetHost(bufnr('%'))
+    if !has_key(host, 'project')
+      " 'project' not in cache, must query from OmniSharp-Roslyn, is async
+      let l:F = {-> 0}
+      call OmniSharp#actions#project#Get(bufnr, l:F)
+    endif
+  endif
+endfunction
 ```
 
 ### Notes
 
 If you have many .csproj files in your .sln, then maybe setting the vertical option in `:help wildmode` may help navigation.
 
+`set wildmenu` somewhere in your vimrc.
+
 The `DotNetFileComplete` function above could use generalized refinement:
 * Maybe some caching of the result/selection and any other args for a given directory in a `tempfile()`. So `:Make` no args would prefer the cached choice. Such caching the argument to build to a custom directory "-o /tmp/build/bin/"
-* The test to see if we're in :help (file open not relative to cwd) to avoid an infinite loop is not great. Pity findfile with built-in support for an upwards-search doesn't work with wildcards.
 
 ## Debugger integration
 
