@@ -93,7 +93,9 @@ endfunction
 
 ### Notes
 
-This approach optionally depends on an Async plugin, either [hauleth/asyncdo.vim](https://github.com/hauleth/asyncdo.vim) or an alternative like [skywind3000/asyncrun.vim](https://github.com/skywind3000/asyncrun.vim) which features real-time population of the QuickFix list.
+This approach optionally depends on an Async plugin, either:
+1. [hauleth/asyncdo.vim](https://github.com/hauleth/asyncdo.vim), or
+2. [skywind3000/asyncrun.vim](https://github.com/skywind3000/asyncrun.vim) (which features real-time population of the QuickFix list).
 
 If you have many .csproj files in your .sln, then maybe setting the vertical option in `:help wildmode` may help navigation.
 
