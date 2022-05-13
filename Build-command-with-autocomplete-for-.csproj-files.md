@@ -20,9 +20,9 @@ compiler cs
 " [re]defines :Make command, with autocomplete to a csproj in the sln
 command! -bang -nargs=* -bar -complete=custom,s:DotNetFileComplete Make call asyncrun#run(<bang>0, #{program: 'make'}, <f-args>)
 " Or alternatively:
-command! -bang -nargs=* -bar -complete=custom,s:DotNetFileComplete Make AsyncRun -program=make @ <args>
-" For AsyncDo instead of AsyncRun:
-command! -bang -nargs=* -complete=customlist,DotNetFileComplete Make call asyncdo#run(<bang>0, &makeprg, <f-args>)
+"command! -bang -nargs=* -bar -complete=custom,s:DotNetFileComplete Make AsyncRun -program=make @ <args>
+" Or with AsyncDo instead of AsyncRun (a little different):
+"command! -bang -nargs=* -bar -complete=custom,s:DotNetFileComplete Make call asyncdo#run(<bang>0, &makeprg, <f-args>)
 
 " Find relevant .csproj files to populate autocomplete list. See `:help command-completion-custom`
 " s:DotNetFileComplete() requires the 'project' data from OmniSharp-Roslyn, without better IPC
