@@ -56,11 +56,11 @@ if exists("current_compiler")
 endif
 let current_compiler = "cs"
 
-" As of Vim 8.2, the distribution includes a cs compiler `:help compiler`
+" As of Vim 8.2, the distribution includes a cs CompilerSet `:help compiler`
 "  which uses an obsolete frontent, csc.
 " This replaces that obsolute frontend with `dotnet build`.
-" Consider both dotnet and mono frontends to compiling C#, you may define
-"  a CompilerSet for mono in compiler/mono.vim if you wish, and use with `:compiler mono`
+" Considering both dotnet and mono frontends to compiling C#, you may define
+"  a CompilerSet for mono in `compiler/mono.vim` if you wish, and use with `:compiler mono`
 
 if exists(":CompilerSet") != 2		" older Vim always used :setlocal
   command -nargs=* CompilerSet setlocal <args>
@@ -97,12 +97,10 @@ This approach optionally depends on an Async plugin, either:
 1. [hauleth/asyncdo.vim](https://github.com/hauleth/asyncdo.vim), or
 2. [skywind3000/asyncrun.vim](https://github.com/skywind3000/asyncrun.vim) (which features real-time population of the QuickFix list).
 
-If you have many .csproj files in your .sln, then maybe setting the vertical option in `:help wildmode` may help navigation.
-
-`set wildmenu` somewhere in your vimrc.
+`set wildmenu` somewhere in your vimrc. If you have many .csproj files in your .sln, then maybe setting the vertical option in `:help wildmode` may help navigation.
 
 The `DotNetFileComplete` function above could use generalized refinement:
-* Maybe some caching of the result/selection and any other args for a given directory in a `tempfile()`. So `:Make` no args would prefer the cached choice. Such caching the argument to build to a custom directory "-o /tmp/build/bin/"
+* Maybe some caching of the selection and any args for a given project in a `tempfile()`. So `:Make` no args would prefer the cached choice, such as with an argument to build to a custom directory '-o /tmp/build/bin/'.
 
 ## Debugger integration [Obsolete]
 [Obsolete] Use `:OmniSharpDebugProject` and `:OmniSharpCreateDebugConfig` instead. The instructions below are obsolete/old.
