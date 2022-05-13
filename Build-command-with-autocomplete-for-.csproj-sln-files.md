@@ -81,7 +81,7 @@ augroup END
 function! s:CacheOmniSharpProjectInBuffer()
   if &filetype == 'cs'
     let bufnr = bufnr('%')
-    let host = OmniSharp#GetHost(bufnr('%'))
+    let host = OmniSharp#GetHost(bufnr)
     if !has_key(host, 'project')
       " 'project' not in cache, must query from OmniSharp-Roslyn, is async
       let l:F = {-> 0}
